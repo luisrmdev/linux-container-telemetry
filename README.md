@@ -4,8 +4,6 @@ Módulo de kernel de Linux en C y daemon controlador en Go para monitorear memor
 
 ## Arquitectura
 
-Diagrama de despliegue bajo notación UML 2.5.1 que separa los componentes por entorno de ejecución dentro del host Linux: espacio de kernel, espacio de usuario y motor Docker.
-
 ```mermaid
 flowchart TB
     subgraph host["«device» Host Linux"]
@@ -48,9 +46,9 @@ flowchart TB
 
 ## Cómo funciona
 
-- **Telemetría directa desde el kernel:** El [módulo en C](kernel/modulo_telemetria.c) consulta las estructuras internas de memoria y procesos de Linux para obtener PID, línea de comandos, memoria virtual, memoria residente y tiempo de CPU. Expone cada lectura en formato CSV mediante un archivo virtual en /proc.
+- **Telemetría directa desde el kernel:** El [módulo en C](kernel/modulo_telemetria.c) consulta las estructuras internas de memoria y procesos de Linux para obtener PID, línea de comandos, memoria virtual, memoria residente y tiempo de CPU. Expone cada lectura en formato CSV mediante un archivo virtual en `/proc`.
 - **Generación de carga:** El [script generador en Bash](scripts/generador_contenedores.sh) corre vía cron cada dos minutos y levanta cinco contenedores Docker aleatorios entre perfiles de alto consumo de RAM, alto consumo de CPU y bajo consumo.
-- **Control y equilibrio de poblaciones:** Cada veinte segundos, el [daemon en Go](daemon/main.go) clasifica y ordena los contenedores por consumo para mantener un máximo de tres de bajo consumo y dos de alto consumo. Al superar el umbral, envía SIGKILL al mayor consumidor del grupo dominante para equilibrar CPU y RAM y limpia los contenedores detenidos.
+- **Control y equilibrio de poblaciones:** Cada veinte segundos, el [daemon en Go](daemon/main.go) clasifica y ordena los contenedores por consumo para mantener un máximo de tres de bajo consumo y dos de alto consumo. Al superar el umbral, envía `SIGKILL` al mayor consumidor del grupo dominante para equilibrar CPU y RAM y limpia los contenedores detenidos.
 - **Persistencia histórica en Valkey:** La memoria global del host se actualiza en cada ciclo como estado actual, mientras que los mayores consumidores se guardan en conjuntos ordenados junto a un contador acumulado de eliminaciones. Así Grafana conserva el historial incluso después de que un contenedor es detenido.
 
 ## Estructura del repositorio
