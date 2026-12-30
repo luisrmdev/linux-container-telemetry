@@ -1,8 +1,12 @@
-.vscode
+# Entorno e IDE
+.vscode/
+.DS_Store
 
+# Artefactos de compilación del módulo de kernel
 *.o
 *.ko
 *.mod
+!go.mod
 *.mod.c
 *.mod.o
 *.cmd
@@ -12,3 +16,8 @@ modules.order
 .tmp_versions/
 modules.builtin
 modules.builtin.modinfo
+
+# Binarios de Go
+daemon/daemon
+*.exe
+*.test
